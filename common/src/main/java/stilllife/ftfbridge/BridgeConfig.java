@@ -55,6 +55,7 @@ final class BridgeConfig {
          }
       };
       double pole = number(p, "pole_distance", d.poleDistance(), 1000.0, 1.0E7);
+      double equator = number(p, "equator", d.equator(), 0.0, 90.0);
       double share = number(p, "american_share", d.americanShare(), 0.0, 1.0);
       // 6.1: `wetlands` replaces humid_swamps, swamp_humidity and swamp_max_height; a file with humid_swamps=false keeps
       // its meaning (only FreeTerraForged's own river wetlands)
@@ -107,7 +108,7 @@ final class BridgeConfig {
          stillLife, pole, share, d.humidSwamps(), d.swampHumidity(), d.swampMaxHeight(), aspen, salt, pools, upliftSmoothing,
          beachMaxHeight, beachShallows, saltLakeWater, peakLineVariation, biomeSets, biomeSetRegionSize, caveFloorGuard,
          mountainCooling, naturalSnow, groundCover, mountainSnow, shores, forestVariety, rockStrata, snowLineEquator,
-         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands
+         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands,equator
       );
 
       String text = text(enabled, settings);

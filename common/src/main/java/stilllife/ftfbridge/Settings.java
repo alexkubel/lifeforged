@@ -56,6 +56,7 @@ package stilllife.ftfbridge;
  * @param coastalBiomes       low coastal land past the beach gets Still Life's coast-only biomes (CoastalBiomes)
  * @param wetlands            how common wetlands are (Wetness): 0 = only where FTF marks one, 1 = default, up to 2;
  *                            OLD_WETLANDS = the rules of format 20 worlds (humidSwamps, swampHumidity, swampMaxHeight)
+ * @param equator          the equator's latitude, in degrees (0 = equator, 90 = north pole, -90 = south pole) 
  */
 record Settings(
    boolean stillLifeLatitude,
@@ -86,7 +87,8 @@ record Settings(
    double snowLineTundra,
    double coastalMoistureReach,
    boolean coastalBiomes,
-   double wetlands
+   double wetlands,
+   double equator
 ) {
    /** snow_line_equator / snow_line_tundra "auto": resolved from the world's measured land heights. */
    static final double AUTO = -1.0;
@@ -157,7 +159,34 @@ record Settings(
 
    /** Defaults for a fresh properties file. */
    static final Settings DEFAULT = new Settings(
-      true, 50000.0, 0.5, true, 0.7, 80.0, 1.0, 1.0, true, 1600.0, 8.0, 4.0, 0.35, 40.0, SETS_CONTINENTS, 25.0, GUARD_EXACT, 0.25,
-      true, true, true, true, true, STRATA_DEEP, AUTO, AUTO, 700.0, true, 1.0
+      true, 
+      50000.0, 
+      0.5, 
+      true, 
+      0.7, 
+      80.0, 
+      1.0, 
+      1.0, 
+      true, 
+      1600.0, 
+      8.0, 
+      4.0, 
+      0.35, 
+      40.0, 
+      SETS_CONTINENTS, 
+      25.0, 
+      GUARD_EXACT, 
+      0.25,
+      true, 
+      true, 
+      true, 
+      true, 
+      true, 
+      STRATA_DEEP, 
+      AUTO, AUTO, 
+      700.0, 
+      true, 
+      1.0, 
+      430000.0
    );
 }
