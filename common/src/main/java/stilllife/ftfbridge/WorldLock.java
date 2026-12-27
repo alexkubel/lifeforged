@@ -47,7 +47,7 @@ final class WorldLock {
             Settings d = Settings.DEFAULT;
             Settings s = new Settings(
                "still_life".equals(o.get("latitude").getAsString()),
-               num(o, "equator", d.equator()),
+               o.get("equator").getAsDouble(),
                o.get("pole_distance").getAsDouble(),
                o.get("american_share").getAsDouble(),
                bool(o, "humid_swamps", d.humidSwamps()),

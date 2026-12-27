@@ -168,8 +168,8 @@ public final class StillLifeClimateBridge {
       NormalNoise temperature = NormalNoise.create(
          new XoroshiroRandomSource(seed ^ 2117770257L), -13, new double[]{1.25, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5}
       );
-      double equatorFactor = (settings.equator()/90.0)*settings.poleDistance();
-      double equatorZ = (((temperature.getValue(0.0, 0.0, 0.0) * 0.25 - 0.5)*(settings.poleDistance()/90.0)) + equatorFactor);
+      double equatorFactor = ((settings.equator()/90.0)*settings.poleDistance());
+      double equatorZ = (((temperature.getValue(0.0, 0.0, 0.0) * 0.25 - 0.5)*(settings.poleDistance()/90.0)) - equatorFactor);
       // band placement, in blocks of this world: where the bands may start to move (Still Life height 140, as
       // peak_line_variation), today's highland start, the alpine band's thickness, the least highland belt kept (80% of
       // today's) and so the lowest the line of the mountain biomes goes
