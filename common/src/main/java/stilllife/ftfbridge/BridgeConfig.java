@@ -105,10 +105,10 @@ final class BridgeConfig {
          invalid("cave_floor_guard", caveFloorGuardRaw, "exact, vanilla or off");
       }
       settings = new Settings(
-         stillLife, pole, share, d.humidSwamps(), d.swampHumidity(), d.swampMaxHeight(), aspen, salt, pools, upliftSmoothing,
+         stillLife, equator, pole, share, d.humidSwamps(), d.swampHumidity(), d.swampMaxHeight(), aspen, salt, pools, upliftSmoothing,
          beachMaxHeight, beachShallows, saltLakeWater, peakLineVariation, biomeSets, biomeSetRegionSize, caveFloorGuard,
          mountainCooling, naturalSnow, groundCover, mountainSnow, shores, forestVariety, rockStrata, snowLineEquator,
-         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands, equator
+         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands
       );
 
       String text = text(enabled, settings);

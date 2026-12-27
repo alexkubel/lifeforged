@@ -47,6 +47,7 @@ final class WorldLock {
             Settings d = Settings.DEFAULT;
             Settings s = new Settings(
                "still_life".equals(o.get("latitude").getAsString()),
+               num(o, "equator", d.equator()),
                o.get("pole_distance").getAsDouble(),
                o.get("american_share").getAsDouble(),
                bool(o, "humid_swamps", d.humidSwamps()),
@@ -75,9 +76,8 @@ final class WorldLock {
                num(o, "coastal_moisture_reach", d.coastalMoistureReach()),
                bool(o, "coastal_biomes", d.coastalBiomes()),
                // wetlands by water source came with format 21; format 20 worlds keep humid_swamps
-               format < 21 ? Settings.OLD_WETLANDS : num(o, "wetlands", (bool(o, "humid_swamps", true) ? d.wetlands() : 0.0),
-            num(o, "equator", d.equator()))
-            );
+               format < 21 ? Settings.OLD_WETLANDS : num(o, "wetlands", (bool(o, "humid_swamps", true) ? d.wetlands() : 0.0)
+            ));
             lock = new WorldLock.Lock(file, s, doubles(o, "heights"), doubles(o, "coast_edge"), o.has("terrain") ? o.get("terrain").getAsString() : null, format);
             lock.landArea = num(o, "continent_land_area", 0.0);
             // the vertical scale of the snow zone and bands, worked out once from the measured heights

@@ -60,6 +60,7 @@ package stilllife.ftfbridge;
  */
 record Settings(
    boolean stillLifeLatitude,
+   double equator,
    double poleDistance,
    double americanShare,
    boolean humidSwamps,
@@ -87,8 +88,8 @@ record Settings(
    double snowLineTundra,
    double coastalMoistureReach,
    boolean coastalBiomes,
-   double wetlands,
-   double equator
+   
+   double wetlands
 ) {
    /** snow_line_equator / snow_line_tundra "auto": resolved from the world's measured land heights. */
    static final double AUTO = -1.0;
@@ -160,6 +161,7 @@ record Settings(
    /** Defaults for a fresh properties file. */
    static final Settings DEFAULT = new Settings(
       true, 
+      0.0,
       50000.0, 
       0.5, 
       true, 
@@ -186,7 +188,6 @@ record Settings(
       AUTO, AUTO, 
       700.0, 
       true, 
-      1.0, 
-      0
+      1.0
    );
 }
