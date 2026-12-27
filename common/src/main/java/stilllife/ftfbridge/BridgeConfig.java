@@ -55,7 +55,7 @@ final class BridgeConfig {
          }
       };
       double pole = number(p, "pole_distance", d.poleDistance(), 1000.0, 1.0E7);
-      double equator = number(p, "equator", d.equator(), 0.0, 90.0);
+      double equator = number(p, "equator", d.equator(), -90.0, 90.0);
       double share = number(p, "american_share", d.americanShare(), 0.0, 1.0);
       // 6.1: `wetlands` replaces humid_swamps, swamp_humidity and swamp_max_height; a file with humid_swamps=false keeps
       // its meaning (only FreeTerraForged's own river wetlands)
@@ -108,7 +108,7 @@ final class BridgeConfig {
          stillLife, pole, share, d.humidSwamps(), d.swampHumidity(), d.swampMaxHeight(), aspen, salt, pools, upliftSmoothing,
          beachMaxHeight, beachShallows, saltLakeWater, peakLineVariation, biomeSets, biomeSetRegionSize, caveFloorGuard,
          mountainCooling, naturalSnow, groundCover, mountainSnow, shores, forestVariety, rockStrata, snowLineEquator,
-         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands,equator
+         snowLineTundra, coastalMoistureReach, coastalBiomes, wetlands, equator
       );
 
       String text = text(enabled, settings);
@@ -252,6 +252,11 @@ final class BridgeConfig {
          Above 0, FreeTerraForged's own lakes there are salt lakes too.""");
       option(t, "salt_lake_water", plain(s.saltLakeWater()), """
          Only with wetland_pools=true: share of a salt lake under a thin sheet of water. 0 = dry.""");
+
+      option(t, "equator", plain(s.equator()), """
+         Distance to the equator from z 0, in degrees of latitude, 0 = the equator is at z 0, 45 = z0 is hlafway between equator and edge of tundra.
+         a negative number puts z0 into the southern hemisphere. The equator is where the snow line is highest, and where the warmest biomes are.""
+      """);
 
       section(t, "The whole mod", null);
       option(t, "enabled", enabled, """

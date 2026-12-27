@@ -75,7 +75,7 @@ final class WorldLock {
                num(o, "coastal_moisture_reach", d.coastalMoistureReach()),
                bool(o, "coastal_biomes", d.coastalBiomes()),
                // wetlands by water source came with format 21; format 20 worlds keep humid_swamps
-               format < 21 ? Settings.OLD_WETLANDS : num(o, "wetlands", bool(o, "humid_swamps", true) ? d.wetlands() : 0.0,
+               format < 21 ? Settings.OLD_WETLANDS : num(o, "wetlands", (bool(o, "humid_swamps", true) ? d.wetlands() : 0.0),
             num(o, "equator", d.equator()))
             );
             lock = new WorldLock.Lock(file, s, doubles(o, "heights"), doubles(o, "coast_edge"), o.has("terrain") ? o.get("terrain").getAsString() : null, format);
