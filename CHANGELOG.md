@@ -7,6 +7,7 @@ How each feature works: [`docs/how-it-works.md`](docs/how-it-works.md). Worlds k
   versions down to 1.0.0054 still work.
 - Other mods can ask for the ground of land that is not generated: height, water, surface blocks, snow, cave openings and
   volcano craters. For mods that draw distant land, such as Farland. Nothing changes without such a mod.
+- That ground takes less time to work out for coarse detail: land, sea temperature and biomes are not worked out twice.
 - Bottom slabs lying on the ground (Terrain Slabs and similar mods) no longer count as the ground itself.
 
 ## 6.1.3
