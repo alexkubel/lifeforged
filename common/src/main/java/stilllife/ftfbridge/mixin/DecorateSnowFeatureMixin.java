@@ -1,8 +1,12 @@
 package stilllife.ftfbridge.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import etcodehome.freeterraforged.world.worldgen.feature.DecorateSnowFeature;
 import etcodehome.freeterraforged.world.worldgen.feature.ScreeFeature;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +21,14 @@ import stilllife.ftfbridge.BridgeHooks;
  */
 @Mixin(value = DecorateSnowFeature.class, remap = false)
 abstract class DecorateSnowFeatureMixin {
-   @Inject(method = "snowErosion", at = @At("HEAD"), cancellable = true)
+   /** FreeTerraForged up to 1.0.0068: snowErosion gets the position and the height. */
+   @Inject(
+      method = "snowErosion(Letcodehome/freeterraforged/world/worldgen/feature/ScreeFeature$Config;FFFF)Z",
+      at = @At("HEAD"),
+      cancellable = true,
+      require = 0,
+      expect = 0
+   )
    private static void stilllife$onlyCliffs(
       ScreeFeature.Config erodeConfig, float x, float z, float steepness, float height, CallbackInfoReturnable<Boolean> cir
    ) {
@@ -25,6 +36,25 @@ abstract class DecorateSnowFeatureMixin {
       if (erode != null) {
          cir.setReturnValue(erode);
       }
+   }
+
+   /** FreeTerraForged 1.0.0069 and newer: snowErosion gets the steepness alone, so the position comes from the call in place. */
+   @WrapOperation(
+      method = "place",
+      at = @At(
+         value = "INVOKE",
+         target = "Letcodehome/freeterraforged/world/worldgen/feature/DecorateSnowFeature;snowErosion(Letcodehome/freeterraforged/world/worldgen/feature/ScreeFeature$Config;F)Z",
+         remap = false
+      ),
+      remap = true,
+      require = 0,
+      expect = 0
+   )
+   private boolean stilllife$onlyCliffsBySteepness(
+      ScreeFeature.Config erodeConfig, float steepness, Operation<Boolean> original, @Local BlockPos.MutableBlockPos pos
+   ) {
+      Boolean erode = BridgeHooks.snowLayerErosion(erodeConfig, pos.getX(), pos.getZ(), steepness);
+      return erode != null ? erode : original.call(erodeConfig, steepness);
    }
 
    @ModifyExpressionValue(

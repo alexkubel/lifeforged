@@ -15,7 +15,8 @@
     "MultiPackResourceManagerMixin",
     "UnifiedBiomeSourceMixin",
     "ChunkAccessMixin",
-    "StructureMixin"
+    "StructureMixin",
+    "NoiseChunkAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

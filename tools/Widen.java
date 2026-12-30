@@ -11,8 +11,10 @@ import org.objectweb.asm.*;
  */
 public class Widen {
    static final String OUTER = "net/minecraft/world/level/levelgen/SurfaceRules";
-   static final Set<String> CLASSES = Set.of(OUTER + "$Context", OUTER + "$Condition");
-   static final Set<String> FIELDS = Set.of("chunk", "blockX", "blockY", "blockZ", "lastUpdateXZ");
+   static final String DENSITY = "net/minecraft/world/level/levelgen/DensityFunctions";
+   static final Set<String> CLASSES = Set.of(OUTER + "$Context", OUTER + "$Condition", OUTER + "$SurfaceRule", DENSITY + "$BeardifierMarker");
+   static final Set<String> FIELDS = Set.of("chunk", "blockX", "blockY", "blockZ", "lastUpdateXZ", "randomState");
+   static final Set<String> METHODS = Set.of("<init>", "updateXZ", "updateY");
 
    static int open(int access) {
       return (access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
@@ -20,7 +22,8 @@ public class Widen {
 
    public static void main(String[] a) throws IOException {
       try (ZipFile in = new ZipFile(a[0]); ZipOutputStream out = new ZipOutputStream(new FileOutputStream(a[1]))) {
-         for (String name : List.of(OUTER + ".class", OUTER + "$Context.class", OUTER + "$Condition.class")) {
+         for (String name : List.of(OUTER + ".class", OUTER + "$Context.class", OUTER + "$Condition.class", OUTER + "$SurfaceRule.class",
+            DENSITY + ".class", DENSITY + "$BeardifierMarker.class")) {
             byte[] bytes = in.getInputStream(in.getEntry(name)).readAllBytes();
             ClassReader r = new ClassReader(bytes);
             ClassWriter w = new ClassWriter(0);
@@ -40,6 +43,12 @@ public class Widen {
                public FieldVisitor visitField(int access, String n, String d, String sig, Object v) {
                   boolean widen = self.equals(OUTER + "$Context") && FIELDS.contains(n);
                   return super.visitField(widen ? open(access) : access, n, d, sig, v);
+               }
+
+               @Override
+               public MethodVisitor visitMethod(int access, String n, String d, String sig, String[] ex) {
+                  boolean widen = self.equals(OUTER + "$Context") && METHODS.contains(n);
+                  return super.visitMethod(widen ? open(access) : access, n, d, sig, ex);
                }
             }, 0);
             out.putNextEntry(new ZipEntry(name));

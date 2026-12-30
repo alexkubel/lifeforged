@@ -1524,8 +1524,7 @@ public final class StillLifeClimateBridge {
       if (c.world[slot] == w && c.qx[slot] == qx && c.qz[slot] == qz) {
          return v;
       }
-      Cell cell = c.cell.reset();
-      w.ctx.heightmap.apply(cell, QuartPos.toBlock(qx), QuartPos.toBlock(qz), true);
+      Cell cell = freshCell(w, c, QuartPos.toBlock(qx), QuartPos.toBlock(qz));
       float moisture = cell.moisture;
       float snowMoisture = moisture;
       if (w.coastalMoisture != null) {
@@ -1541,6 +1540,17 @@ public final class StillLifeClimateBridge {
       c.qx[slot] = qx;
       c.qz[slot] = qz;
       return v;
+   }
+
+   /** The cell of a column before any erosion: that of the far ground being worked out, which is the same, or a new one. */
+   private static Cell freshCell(StillLifeClimateBridge.World w, ClimateCache c, int x, int z) {
+      Cell known = QUICK_HEIGHTS.get() ? FarCells.quart(w.ctx, x, z) : null;
+      if (known != null) {
+         return known;
+      }
+      Cell cell = c.cell.reset();
+      w.ctx.heightmap.apply(cell, x, z, true);
+      return cell;
    }
 
    private static final ThreadLocal<ClimateCache> CLIMATE_CACHE = ThreadLocal.withInitial(ClimateCache::new);
@@ -1650,6 +1660,17 @@ public final class StillLifeClimateBridge {
       return t * t * (3.0 - 2.0 * t);
    }
 
+   /** For distant ground (FarGround): heights without erosion for this thread, until switched off. */
+   static void quickHeights(boolean on) {
+      QUICK_HEIGHTS.set(on);
+   }
+
+   /** Like snowLineDistance, from the nearest quart alone. */
+   static double quickSnowLineDistance(int x, int y, int z) {
+      World w = active;
+      return w == null ? Double.NaN : (y - lineHeight(w, x >> 2, z >> 2, true)) / verticalScale();
+   }
+
    /** The mountain line (snow: the snow line) at a 4x4 column, in blocks, wander included. */
    private static double lineHeight(StillLifeClimateBridge.World w, int qx, int qz, boolean snow) {
       double t = quartTemperature(w, qx, qz);
@@ -1681,7 +1702,7 @@ public final class StillLifeClimateBridge {
 
    /** climateSnow at a 4x4 column (for the vegetation line), memoised per thread with the temperature. */
    private static double quartSnowiness(StillLifeClimateBridge.World w, int qx, int qz) {
-      TempCache c = TEMP_CACHE.get();
+      TempCache c = (QUICK_HEIGHTS.get() ? QUICK_TEMP_CACHE : TEMP_CACHE).get();
       int slot = (qx * 31 + qz) & (TempCache.SIZE - 1);
       if (c.sWorld[slot] == w && c.sqx[slot] == qx && c.sqz[slot] == qz) {
          return c.snow[slot];
@@ -1699,7 +1720,7 @@ public final class StillLifeClimateBridge {
 
    /** Still Life's latitude temperature (with its regional variation) of a 4x4 column, as the biome lookup computes it. */
    private static double quartTemperature(StillLifeClimateBridge.World w, int qx, int qz) {
-      TempCache c = TEMP_CACHE.get();
+      TempCache c = (QUICK_HEIGHTS.get() ? QUICK_TEMP_CACHE : TEMP_CACHE).get();
       int slot = (qx * 31 + qz) & (TempCache.SIZE - 1);
       if (c.world[slot] == w && c.qx[slot] == qx && c.qz[slot] == qz) {
          return c.value[slot];
@@ -1722,8 +1743,7 @@ public final class StillLifeClimateBridge {
     * on Still Life's -1..1 scale: the temperature the biome lookup would read there at sea level.
     */
    private static double ftfSeaTemperature(StillLifeClimateBridge.World w, int x, int z) {
-      Cell cell = CLIMATE_CACHE.get().cell.reset();
-      w.ctx.heightmap.apply(cell, x, z, true);
+      Cell cell = freshCell(w, CLIMATE_CACHE.get(), x, z);
       double t01 = clamp((cell.temperature + 1.0) / 2.0, 0.0, 1.0);
       Levels levels = w.ctx.levels;
       if (w.ftfCooling != 0.0 && cell.height > levels.ground && t01 > 0.0) {
@@ -1734,6 +1754,8 @@ public final class StillLifeClimateBridge {
    }
 
    private static final ThreadLocal<TempCache> TEMP_CACHE = ThreadLocal.withInitial(TempCache::new);
+   /** Quick heights give other values, which must not reach the biomes of chunks being generated. */
+   private static final ThreadLocal<TempCache> QUICK_TEMP_CACHE = ThreadLocal.withInitial(TempCache::new);
 
    private static final class TempCache {
       static final int SIZE = 512;

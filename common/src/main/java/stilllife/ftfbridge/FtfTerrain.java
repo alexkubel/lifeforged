@@ -146,6 +146,13 @@ final class FtfTerrain {
    }
 
    private static int scanGround(WorldGenLevel level, int x, int z) {
+      if (level instanceof FarStand far) {
+         // distant ground: its height is known, and only what lies on it has to be looked through
+         int bed = far.bed(x, z);
+         if (bed != Integer.MIN_VALUE) {
+            return bed;
+         }
+      }
       // a neighbouring chunk that is still at an early stage of generation has no terrain blocks yet (every read there
       // found the bottom of the world, which drew bare lines along chunk borders, on the sides generated later): use
       // FreeTerraForged's height for it
@@ -184,6 +191,11 @@ final class FtfTerrain {
 
    static boolean isTerrain(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
       if (state.isAir() || !state.getFluidState().isEmpty() && !state.isSolid()) {
+         return false;
+      }
+      if (state.hasProperty(net.minecraft.world.level.block.SlabBlock.TYPE)
+         && state.getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.BOTTOM) {
+         // half a block that a terrain slab mod laid on the ground
          return false;
       }
       if (state.is(net.minecraft.world.level.block.Blocks.SNOW) || state.is(net.minecraft.tags.BlockTags.LEAVES)

@@ -2,6 +2,15 @@
 
 How each feature works: [`docs/how-it-works.md`](docs/how-it-works.md). Worlds keep the settings they were made with.
 
+## Unreleased
+- Works with FreeTerraForged 1.0.0069 and newer. 6.1.3 stops there, because FreeTerraForged changed its snow erosion. Older
+  versions down to 1.0.0054 still work.
+- Other mods can ask for the ground of land that is not generated: height, water, surface blocks, snow, cave openings and
+  volcano craters. For mods that draw distant land, such as Farland. Nothing changes without such a mod.
+- That ground takes less time to work out for coarse detail: land, sea temperature and biomes are not worked out twice.
+- Bottom slabs lying on the ground (Terrain Slabs and similar mods) no longer count as the ground itself.
+- Fixed a rare crash (stack overflow in `Provinces.push`) in a few places of a world.
+
 ## 6.1.3
 - Looking up biomes in places that are not being generated (commands, map and seed tools, other mods) is hundreds of times
   faster. Generated land is the same as before. Such an answer can differ from the land right at the edge of two biomes.

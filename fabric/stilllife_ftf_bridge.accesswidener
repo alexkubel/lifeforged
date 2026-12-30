@@ -11,3 +11,9 @@ accessible field net/minecraft/world/level/levelgen/SurfaceRules$Context lastUpd
 # stilllife_ftf_bridge:terrain (surface condition); FreeTerraForged's access transformer opens it too. Should FTF's Fabric
 # widener not open it at run time, the condition falls back on the climate bridge's world (TerrainCondition.lookUp)
 accessible field net/minecraft/world/level/levelgen/SurfaceRules$Context randomState Lnet/minecraft/world/level/levelgen/RandomState;
+# distant ground (FarGround, FarCaves) runs the surface rules on single columns and the noise on parts of a chunk
+accessible method net/minecraft/world/level/levelgen/SurfaceRules$Context <init> (Lnet/minecraft/world/level/levelgen/SurfaceSystem;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Ljava/util/function/Function;Lnet/minecraft/core/Registry;Lnet/minecraft/world/level/levelgen/WorldGenerationContext;)V
+accessible method net/minecraft/world/level/levelgen/SurfaceRules$Context updateXZ (II)V
+accessible method net/minecraft/world/level/levelgen/SurfaceRules$Context updateY (IIIIII)V
+accessible class net/minecraft/world/level/levelgen/SurfaceRules$SurfaceRule
+accessible class net/minecraft/world/level/levelgen/DensityFunctions$BeardifierMarker
