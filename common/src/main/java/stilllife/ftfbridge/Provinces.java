@@ -167,6 +167,6 @@ final class Provinces {
 
    /** Pushes a uniform 0..1 value towards its ends, so provinces differ clearly rather than mostly sitting in the middle. */
    private static float push(float v) {
-      return v < 0.5F ? 0.5F * (float)Math.pow(2.0F * v, 1.6) : 1.0F - push(1.0F - v);
+      return v <= 0.5F ? 0.5F * (float)Math.pow(2.0F * v, 1.6) : 1.0F - push(1.0F - v);
    }
 }

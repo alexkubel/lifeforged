@@ -1523,8 +1523,7 @@ public final class StillLifeClimateBridge {
       if (c.world[slot] == w && c.qx[slot] == qx && c.qz[slot] == qz) {
          return v;
       }
-      Cell cell = c.cell.reset();
-      w.ctx.heightmap.apply(cell, QuartPos.toBlock(qx), QuartPos.toBlock(qz), true);
+      Cell cell = freshCell(w, c, QuartPos.toBlock(qx), QuartPos.toBlock(qz));
       float moisture = cell.moisture;
       float snowMoisture = moisture;
       if (w.coastalMoisture != null) {
@@ -1540,6 +1539,17 @@ public final class StillLifeClimateBridge {
       c.qx[slot] = qx;
       c.qz[slot] = qz;
       return v;
+   }
+
+   /** The cell of a column before any erosion: that of the far ground being worked out, which is the same, or a new one. */
+   private static Cell freshCell(StillLifeClimateBridge.World w, ClimateCache c, int x, int z) {
+      Cell known = QUICK_HEIGHTS.get() ? FarCells.quart(w.ctx, x, z) : null;
+      if (known != null) {
+         return known;
+      }
+      Cell cell = c.cell.reset();
+      w.ctx.heightmap.apply(cell, x, z, true);
+      return cell;
    }
 
    private static final ThreadLocal<ClimateCache> CLIMATE_CACHE = ThreadLocal.withInitial(ClimateCache::new);
@@ -1732,8 +1742,7 @@ public final class StillLifeClimateBridge {
     * on Still Life's -1..1 scale: the temperature the biome lookup would read there at sea level.
     */
    private static double ftfSeaTemperature(StillLifeClimateBridge.World w, int x, int z) {
-      Cell cell = CLIMATE_CACHE.get().cell.reset();
-      w.ctx.heightmap.apply(cell, x, z, true);
+      Cell cell = freshCell(w, CLIMATE_CACHE.get(), x, z);
       double t01 = clamp((cell.temperature + 1.0) / 2.0, 0.0, 1.0);
       Levels levels = w.ctx.levels;
       if (w.ftfCooling != 0.0 && cell.height > levels.ground && t01 > 0.0) {

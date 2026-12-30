@@ -171,6 +171,7 @@ public final class FarGround {
       GeneratorContext ctx = c != null ? (GeneratorContext)c.gen.generatorContext().orElse(null) : null;
       if (ctx != null) {
          c.step = step;
+         Arrays.fill(c.biomesOf, null);
          FarCells.open(ctx, x0, z0, step, n);
          StillLifeClimateBridge.quickHeights(true);
       }
@@ -267,7 +268,8 @@ public final class FarGround {
    public static Holder<Biome> keptBiome(int qx, int qy, int qz) {
       FarGround.Kept k = TILE.get().kept;
       if (k == null) {
-         return null;
+         FarGround.Column c = COLUMN.get();
+         return c != null && c.step > 0 ? c.biomeOf(BlockPos.asLong(qx, qy, qz)) : null;
       } else {
          long key = BlockPos.asLong(qx, qy, qz);
          FarGround.BiomeAt b = k.biomes.get((int)HashCommon.mix(key) & 262143);
@@ -280,6 +282,11 @@ public final class FarGround {
       if (k != null) {
          long key = BlockPos.asLong(qx, qy, qz);
          k.biomes.set((int)HashCommon.mix(key) & 262143, new FarGround.BiomeAt(key, biome));
+      } else {
+         FarGround.Column c = COLUMN.get();
+         if (c != null && c.step > 0) {
+            c.keep(BlockPos.asLong(qx, qy, qz), biome);
+         }
       }
    }
 
@@ -361,6 +368,10 @@ public final class FarGround {
       final FarGround.Column.Around chunk;
       final Context context;
       final SurfaceRule rule;
+      /** The biomes met so far in the tile of a sheet. */
+      private final long[] biomesAt = new long[4096];
+      @SuppressWarnings("unchecked")
+      private final Holder<Biome>[] biomesOf = new Holder[4096];
       private final Config scree;
       int step;
       private final MutableBlockPos at = new MutableBlockPos();
@@ -475,6 +486,17 @@ public final class FarGround {
       private int over(int x, int z) {
          FarCrater.Pit pit = this.pit(x >> 4, z >> 4, FarGround.TILE.get().whole);
          return pit != null ? pit.high((z & 15) << 4 | x & 15) : this.gen.getBaseHeight(x, z, Types.WORLD_SURFACE_WG, this.level, this.random);
+      }
+
+      Holder<Biome> biomeOf(long key) {
+         int slot = (int)HashCommon.mix(key) & this.biomesOf.length - 1;
+         return this.biomesAt[slot] == key ? this.biomesOf[slot] : null;
+      }
+
+      void keep(long key, Holder<Biome> biome) {
+         int slot = (int)HashCommon.mix(key) & this.biomesOf.length - 1;
+         this.biomesAt[slot] = key;
+         this.biomesOf[slot] = biome;
       }
 
       private Holder<Biome> biomeAt(BlockPos p) {
